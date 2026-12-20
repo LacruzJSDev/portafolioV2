@@ -1,33 +1,31 @@
 # Portafolio — Juan Carlos Lacruz
 
-Portafolio personal construido como un **sistema en producción**: la experiencia es un historial de deploys, los proyectos son servicios y el stack es un manifiesto de dependencias.
+Desarrollador Full Stack y QA. Web: **https://portafolio.entramaes.com**
 
-## El toque diferencial
-
-El portafolio expone su propia **API REST pública y versionada**:
+Sitio estático con [Astro](https://astro.build): sin servidor, sin base de datos y sin JavaScript en el navegador.
+Todo el contenido sale de un único fichero tipado (`src/data/profile.ts`), que genera a la vez la web, los datos
+estructurados, `llms.txt` y una API pública de solo lectura:
 
 ```bash
-curl https://portafolio-nine-sable.vercel.app/api/v1/profile
+curl https://portafolio.entramaes.com/api/v1/profile
 ```
 
 Endpoints: `/api/v1` · `/api/v1/profile` · `/api/v1/experience` · `/api/v1/projects` · `/api/v1/stack`
 
-La misma fuente de datos tipada (`data/profile.ts`) alimenta el HTML y la API.
-
-## Stack
-
-- Next.js (App Router) + TypeScript + Tailwind CSS 4
-- SEO: Metadata API, JSON-LD (Person, SoftwareApplication, BreadcrumbList), `sitemap.xml`, `robots.txt`, Open Graph generado dinámicamente
-- Sin librerías de animación: CSS moderno (scroll-driven animations) y JavaScript mínimo
-- Paleta de comandos ⌘K sin dependencias
-
 ## Desarrollo
 
 ```bash
-npm run dev    # desarrollo
-npm run build  # producción
+npm ci
+npm run dev                      # http://localhost:4321
+npm run build && npm run verify  # compila y comprueba SEO y API
 ```
 
-## Configuración
+## Publicación
 
-Dominio, email y redes se centralizan en `lib/site.ts`. El contenido del CV vive en `data/profile.ts`.
+Cada push a `main` ejecuta `.github/workflows/deploy.yml`: compila y verifica, publica la imagen
+`ghcr.io/lacruzjsdev/portafolio` (Caddy sirviendo `dist/`) y la despliega en el VPS propio. El `compose.yaml` y la ruta
+de Caddy viven en el repo de infraestructura.
+
+`vercel.json` solo redirige (301) el despliegue antiguo de Vercel al dominio nuevo.
+
+Imagen para compartir: `node scripts/make-og.mjs` regenera `public/og-image.png`.

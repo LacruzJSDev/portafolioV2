@@ -1,0 +1,103 @@
+---
+import Base from '../../layouts/Base.astro';
+import { projects, site } from '../../data/profile';
+import { abs, ID } from '../../lib';
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props;
+const path = `/proyectos/${p.slug}/`;
+const others = projects.filter((o) => o.slug !== p.slug);
+const work = {
+  '@type': p.slug === 'sobre-io' ? 'SoftwareApplication' : 'CreativeWork',
+  name: p.name,
+  description: p.description,
+  url: p.url ?? abs(path),
+  dateCreated: p.year,
+  keywords: p.stack.join(', '),
+  creator: { '@id': ID.person },
+  ...(p.slug === 'sobre-io'
+    ? { applicationCategory: 'FinanceApplication', operatingSystem: 'Android, Web', offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' } }
+    : {}),
+};
+---
+
+<Base
+  title={p.name}
+  description={`${p.name}: ${p.tagline} ${p.role} de ${site.title.split(' · ')[0]}.`}
+  path={path}
+  jsonld={[work]}
+  breadcrumbs={[{ name: 'Proyectos', path: '/#proyectos' }, { name: p.name, path }]}
+>
+  <article class="wrap detail">
+    <nav class="breadcrumbs" aria-label="Migas de pan">
+      <a href="/">Inicio</a> / <a href="/#proyectos">Proyectos</a> / <span aria-current="page">{p.name}</span>
+    </nav>
+    <p class="mono small muted">{p.kind} · {p.year}</p>
+    <h1>{p.name}</h1>
+    <p class="lead">{p.tagline}</p>
+    {
+      p.url && (
+        <div class="actions">
+          <a class="button primary" href={p.url} rel="noopener">
+            Ver {p.urlLabel}
+          </a>
+        </div>
+      )
+    }
+
+    <div class="row section-in">
+      <h2 class="label">Qué es</h2>
+      <p class="measure">{p.description}</p>
+    </div>
+    <div class="row section-in">
+      <h2 class="label">Qué hice</h2>
+      <div>
+        <p class="muted" style="margin-top:0">{p.role}</p>
+        <ul class="points measure">
+          {p.points.map((x) => <li>{x}</li>)}
+        </ul>
+      </div>
+    </div>
+    <div class="row section-in">
+      <h2 class="label">Tecnología</h2>
+      <ul class="tags">
+        {p.stack.map((s) => <li>{s}</li>)}
+      </ul>
+    </div>
+    <div class="row section-in">
+      <h2 class="label">Más proyectos</h2>
+      <ul class="others">
+        {
+          others.map((o) => (
+            <li>
+              <a href={`/proyectos/${o.slug}/`}>{o.name}</a> <span class="muted">· {o.tagline}</span>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .detail {
+    padding-block: clamp(2.5rem, 7vw, 4.5rem);
+  }
+  .section-in {
+    border-top: 1px solid var(--line);
+    padding-top: 2rem;
+    margin-top: 2.5rem;
+  }
+  .section-in p {
+    margin: 0;
+  }
+  .others {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+  }
+</style>

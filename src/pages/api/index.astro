@@ -1,0 +1,51 @@
+---
+import Base from '../../layouts/Base.astro';
+import { site } from '../../data/profile';
+import { endpoints } from './v1/_data';
+const names = Object.keys(endpoints);
+---
+
+<Base
+  title="API pública"
+  description="La API REST pública de solo lectura del portafolio de Juan Carlos Lacruz: perfil, experiencia, proyectos y stack en JSON."
+  path="/api/"
+  breadcrumbs={[{ name: 'API', path: '/api/' }]}
+>
+  <section class="wrap detail">
+    <nav class="breadcrumbs" aria-label="Migas de pan"><a href="/">Inicio</a> / <span aria-current="page">API</span></nav>
+    <h1>API pública</h1>
+    <p class="lead">
+      Este CV también se lee en JSON. Los mismos datos generan la web y la API, así que nunca se contradicen. Solo
+      lectura, sin autenticación.
+    </p>
+    <div class="row section-in">
+      <h2 class="label">Endpoints</h2>
+      <ul class="endpoints">
+        <li><a class="mono" href="/api/v1">GET /api/v1</a> <span class="muted">· índice</span></li>
+        {names.map((n) => <li><a class="mono" href={`/api/v1/${n}`}>GET /api/v1/{n}</a></li>)}
+      </ul>
+    </div>
+    <div class="row section-in">
+      <h2 class="label">Ejemplo</h2>
+      <pre class="terminal"><span class="prompt">$ </span>curl {site.url}/api/v1/profile</pre>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .detail {
+    padding-block: clamp(2.5rem, 7vw, 4.5rem);
+  }
+  .section-in {
+    border-top: 1px solid var(--line);
+    padding-top: 2rem;
+    margin-top: 2.5rem;
+  }
+  .endpoints {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.5rem;
+  }
+</style>

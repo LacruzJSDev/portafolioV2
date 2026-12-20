@@ -1,0 +1,290 @@
+---
+import { Picture } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import foto from '../assets/juan-carlos.jpeg';
+import { site, profile, experience, education, projects, skills, learning } from '../data/profile';
+import { abs, ID } from '../lib';
+
+const page = { '@type': 'ProfilePage', url: abs('/'), mainEntity: { '@id': ID.person } };
+---
+
+<Base path="/" jsonld={[page]}>
+  <section class="wrap hero">
+    <div class="hero-text">
+      <p class="status">QA en Lãberit · Valencia</p>
+      <h1>{profile.shortName}</h1>
+      <p class="role">{profile.role}</p>
+      <p class="lead">{profile.intro}</p>
+      <div class="actions">
+        <a class="button primary" href={`mailto:${site.email}`}>Escríbeme</a>
+        <a class="button" href={site.github} rel="me noopener">GitHub</a>
+        <a class="button" href={site.linkedin} rel="me noopener">LinkedIn</a>
+      </div>
+    </div>
+    <Picture
+      src={foto}
+      formats={['avif', 'webp']}
+      width={360}
+      widths={[240, 360, 540]}
+      sizes="(min-width: 860px) 300px, 60vw"
+      alt={`${profile.shortName}, ${profile.role}`}
+      class="photo"
+      loading="eager"
+    />
+  </section>
+
+  <section class="section">
+    <div class="wrap row">
+      <h2 class="label">Perfil</h2>
+      <div class="measure">
+        <p>{profile.summary}</p>
+        <ul class="points">
+          {profile.principles.map((p) => <li>{p}</li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="experiencia">
+    <div class="wrap row">
+      <h2 class="label">Experiencia</h2>
+      <ol class="timeline">
+        {
+          experience.map((j) => (
+            <li>
+              <p class="mono small muted">{j.period}</p>
+              <h3>
+                {j.role} <span class="muted">· {j.org}</span>
+              </h3>
+              <p class="measure">{j.summary}</p>
+              {j.points.length > 0 && (
+                <ul class="points measure">
+                  {j.points.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" id="proyectos">
+    <div class="wrap row">
+      <h2 class="label">Proyectos</h2>
+      <div class="grid">
+        {
+          projects.map((p) => (
+            <article class="card project">
+              <p class="mono small muted">{p.kind}</p>
+              <h3>
+                <a href={`/proyectos/${p.slug}/`}>{p.name}</a>
+              </h3>
+              <p class="muted">{p.tagline}</p>
+              <ul class="tags">
+                {p.stack.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+              <p class="more small">
+                <a href={`/proyectos/${p.slug}/`}>Ver el proyecto →</a>
+                {p.url && (
+                  <a href={p.url} rel="noopener">
+                    {p.urlLabel}
+                  </a>
+                )}
+              </p>
+            </article>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="stack">
+    <div class="wrap row">
+      <h2 class="label">Stack</h2>
+      <div>
+        <dl class="skills">
+          {
+            skills.map((g) => (
+              <div>
+                <dt class="mono small muted">{g.name}</dt>
+                <dd>
+                  <ul class="tags">
+                    {g.items.map((i) => (
+                      <li>{i}</li>
+                    ))}
+                  </ul>
+                </dd>
+              </div>
+            ))
+          }
+        </dl>
+        <p class="muted small" style="margin-top:1.5rem">Aprendiendo ahora: {learning.join(', ')}.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="formacion">
+    <div class="wrap row">
+      <h2 class="label">Formación e idiomas</h2>
+      <div class="grid two">
+        <ul class="plain">
+          {
+            education.map((e) => (
+              <li>
+                <p class="mono small muted">{e.period}</p>
+                <p class="strong">{e.title}</p>
+                <p class="muted small">{e.org}</p>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="plain">
+          {
+            profile.languages.map((l) => (
+              <li class="lang">
+                <span>{l.name}</span> <span class="muted small">{l.level}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="contacto">
+    <div class="wrap row">
+      <h2 class="label">Contacto</h2>
+      <div>
+        <p class="lead" style="margin-top:0">
+          Escríbeme a <a href={`mailto:${site.email}`}>{site.email}</a>. También puedes leer este CV en JSON:
+        </p>
+        <pre class="terminal"><span class="prompt">$ </span>curl {site.url}/api/v1/profile</pre>
+        <p class="muted small">
+          La misma fuente de datos genera esta página y la <a href="/api/">API pública</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 2.5rem;
+    align-items: center;
+    padding-block: clamp(3rem, 9vw, 6rem);
+  }
+  @media (min-width: 860px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) 300px;
+    }
+  }
+  .hero h1 {
+    margin-top: 1rem;
+    margin-bottom: 0.25rem;
+  }
+  .role {
+    font-family: var(--mono);
+    color: var(--accent);
+    margin: 0 0 1.25rem;
+  }
+  .hero :global(.photo) {
+    width: 100%;
+    max-width: 300px;
+    border-radius: var(--radius);
+    border: 1px solid var(--line);
+    filter: grayscale(0.15);
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 2.25rem;
+  }
+  .timeline li {
+    border-left: 2px solid var(--line-strong);
+    padding-left: 1.25rem;
+  }
+  .timeline li:first-child {
+    border-color: var(--accent);
+  }
+  .timeline p {
+    margin: 0 0 0.35rem;
+  }
+  .timeline h3 {
+    margin-bottom: 0.4rem;
+  }
+  .project h3 {
+    margin-top: 0.25rem;
+  }
+  .project h3 a,
+  .more a {
+    text-decoration: none;
+  }
+  .project h3 a:hover,
+  .more a:hover {
+    text-decoration: underline;
+  }
+  .project p {
+    margin: 0;
+  }
+  .project .muted:not(.small) {
+    margin-top: 0.25rem;
+  }
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+    margin-top: 1rem !important;
+    color: var(--accent);
+  }
+  .skills {
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 640px) {
+    .skills > div {
+      display: grid;
+      grid-template-columns: 9rem minmax(0, 1fr);
+      gap: 1rem;
+      align-items: baseline;
+    }
+  }
+  .skills dd {
+    margin: 0;
+  }
+  .skills .tags {
+    margin: 0;
+  }
+  .plain {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1.25rem;
+    align-content: start;
+  }
+  .plain p {
+    margin: 0;
+  }
+  .strong {
+    font-weight: 600;
+  }
+  .lang {
+    display: flex;
+    justify-content: space-between;
+    max-width: 18rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 0.5rem;
+  }
+  .terminal {
+    margin: 1rem 0;
+  }
+</style>

@@ -1,0 +1,49 @@
+# Caddy del contenedor del portafolio. Sirve dist/ en el 8080, sin TLS: el TLS, HSTS, nosniff, X-Frame-Options y
+# Referrer-Policy los pone el Caddy compartido de entramaes-infra, que va delante.
+{
+	admin off
+	auto_https off
+}
+
+(cabeceras) {
+	header ?Cache-Control "public, max-age=0, must-revalidate"
+	header Permissions-Policy "camera=(), microphone=(), geolocation=(), interest-cohort=()"
+	header Content-Security-Policy "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'none'; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'none'; object-src 'none'"
+	@astro_{args[0]} path /_astro/*
+	header @astro_{args[0]} Cache-Control "public, max-age=31536000, immutable"
+}
+
+:8080 {
+	import cabeceras principal
+	encode zstd gzip
+	root * /srv
+
+	# API pública: los endpoints son ficheros JSON generados al compilar. Se sirven en sus URLs de siempre
+	# (/api/v1, /api/v1/profile...) sin la extensión, como JSON y abiertos a cualquier origen (solo lectura).
+	@api path_regexp api ^/api/v1(?:/(profile|experience|projects|stack))?/?$
+	handle @api {
+		header Content-Type "application/json; charset=utf-8"
+		header Access-Control-Allow-Origin "*"
+		header Cache-Control "public, max-age=300"
+		@indice path /api/v1 /api/v1/
+		rewrite @indice /api/v1/index.json
+		rewrite * /api/v1/{re.api.1}.json
+		file_server
+	}
+
+	# Rutas de la versión anterior (Next.js) que ya no existen.
+	redir /proyectos /#proyectos permanent
+	redir /proyectos/finanzas-personales* /#proyectos permanent
+	redir /proyectos/gestion-citas* /#proyectos permanent
+	redir /proyectos/planificador-actividades* /#proyectos permanent
+	redir /proyectos/portafolio* /#proyectos permanent
+
+	file_server
+
+	handle_errors {
+		@notfound expression {err.status_code} == 404
+		rewrite @notfound /404.html
+		import cabeceras error
+		file_server
+	}
+}
