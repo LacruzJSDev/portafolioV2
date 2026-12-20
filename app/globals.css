@@ -5,6 +5,9 @@
    monoespaciada para los detalles de "sistema en producción": comandos, versiones y estados.
    Tema claro por defecto; oscuro cálido si el sistema lo pide. */
 :root {
+  --font-inter: "Inter Variable";
+  --font-playfair: "Playfair Display";
+  --font-code: "JetBrains Mono";
   --background: #f6f1e8;
   --surface: #ffffff;
   --surface-2: #ece5d8;
