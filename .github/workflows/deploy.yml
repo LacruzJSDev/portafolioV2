@@ -1,0 +1,95 @@
+# Despliegue del portafolio en el VPS (portafolio.entramaes.com). Copia de la plantilla canónica de entramaes-infra
+# (docs/deploy.yml.template); por qué cada pieza está aquí: docs/DESPLIEGUE.md de ese repo.
+
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  # En una PR se verifica pero no se despliega.
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  IMAGE: ghcr.io/lacruzjsdev/portafolio
+  APP_DIR: /opt/entramaes/infra/apps/portafolio
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # El mismo build que hace el Dockerfile, más la comprobación de SEO sobre el HTML resultante.
+      - name: Compilar y verificar
+        run: npm ci && npm run build && npm run verify
+
+  build:
+    needs: verify
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Construir y publicar
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          # La etiqueta del SHA permite volver atrás con IMAGE_TAG=<sha> en el .env del servidor.
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  deploy:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Desplegar por SSH
+        uses: appleboy/ssh-action@v1
+        with:
+          # Mismos nombres de secretos que en las demás apps.
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          script: |
+            set -e
+            cd ${{ env.APP_DIR }}
+            docker compose pull
+            docker compose up -d
+            docker image prune -f
+
+  # GitHub Free da 500 MB para paquetes: se borran las versiones viejas de la imagen.
+  podar-registro:
+    needs: deploy
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    permissions:
+      packages: write
+    steps:
+      - uses: actions/delete-package-versions@v5
+        with:
+          owner: lacruzjsdev
+          package-name: portafolio
+          package-type: container
+          min-versions-to-keep: 10
+          ignore-versions: '^latest$'

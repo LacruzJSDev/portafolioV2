@@ -10,3 +10,6 @@ export function GET() {
     linkedin: site.linkedin,
   });
 }
+
+// Se genera al compilar como fichero estático (output: "export").
+export const dynamic = "force-static";

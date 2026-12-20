@@ -1,10 +1,10 @@
 /* EQUIPO */
 Desarrollador: Juan Carlos Lacruz Lacruz
 Ubicación: Valencia, España
-Contacto: jclacruzlacruz@icloud.com
+Contacto: info@entramaes.com
 GitHub: https://github.com/LacruzJSDev
 
 /* SITIO */
-Stack: Next.js, TypeScript, Tailwind CSS
-Hecho a mano, sin plantillas.
+Stack: Next.js (exportación estática), TypeScript, Tailwind CSS
+Servido por Caddy desde mi propio servidor.
 ¿Sabías que este sitio tiene API pública? → /api/v1

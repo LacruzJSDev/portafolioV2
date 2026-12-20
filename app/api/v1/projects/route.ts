@@ -7,3 +7,6 @@ export function GET() {
     projects.map((p) => ({ ...p, url: p.url ?? `${site.url}/proyectos/${p.slug}` }))
   );
 }
+
+// Se genera al compilar como fichero estático (output: "export").
+export const dynamic = "force-static";

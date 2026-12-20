@@ -37,6 +37,18 @@ export function CommandPalette() {
       },
       { id: "api", label: "cd /api", hint: "Documentación de la API", run: () => router.push("/api") },
       {
+        id: "sobreio",
+        label: "cd /proyectos/sobre-io",
+        hint: "Proyecto principal",
+        run: () => router.push("/proyectos/sobre-io"),
+      },
+      {
+        id: "experiencia",
+        label: "git log --deploys",
+        hint: "Experiencia y formación",
+        run: () => router.push("/#deploys"),
+      },
+      {
         id: "curl",
         label: "curl /api/v1/profile",
         hint: copied ? "¡Copiado!" : "Copiar comando curl",
@@ -65,6 +77,12 @@ export function CommandPalette() {
         label: "open linkedin",
         hint: "Perfil profesional",
         run: () => window.open(site.linkedin, "_blank", "noopener"),
+      },
+      {
+        id: "entramaes",
+        label: "open entramaes",
+        hint: "Mi estudio de desarrollo web",
+        run: () => window.open(site.studio, "_blank", "noopener"),
       },
     ],
     [router, copied, close]
@@ -95,15 +113,11 @@ export function CommandPalette() {
     if (open) inputRef.current?.focus();
   }, [open]);
 
-  useEffect(() => {
-    setActive(0);
-  }, [query]);
-
   if (!open) return null;
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 p-4 pt-[18vh] backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-black/50 p-4 pt-[18vh] backdrop-blur-sm"
       onClick={close}
       role="dialog"
       aria-modal="true"
@@ -118,7 +132,10 @@ export function CommandPalette() {
           <input
             ref={inputRef}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setActive(0);
+            }}
             onKeyDown={(e) => {
               if (e.key === "ArrowDown") {
                 e.preventDefault();

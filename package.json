@@ -1,11 +1,11 @@
 {
   "name": "portafolio",
-  "version": "0.1.0",
+  "version": "3.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
+    "verify": "node scripts/verify-seo.mjs",
     "lint": "eslint"
   },
   "dependencies": {
@@ -22,5 +22,8 @@
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
     "typescript": "^5"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }

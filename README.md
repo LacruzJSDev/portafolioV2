@@ -1,33 +1,41 @@
 # Portafolio — Juan Carlos Lacruz
 
-Portafolio personal construido como un **sistema en producción**: la experiencia es un historial de deploys, los proyectos son servicios y el stack es un manifiesto de dependencias.
+Desarrollador Full Stack y QA. **https://portafolio.entramaes.com**
 
-## El toque diferencial
+Portafolio construido como un **sistema en producción**: la experiencia es un historial de deploys, los proyectos son
+servicios (con su arquitectura y sus decisiones de diseño) y el stack es un manifiesto de dependencias. Comparte la
+identidad visual de [Entramaes](https://entramaes.com), mi estudio.
 
-El portafolio expone su propia **API REST pública y versionada**:
+## API pública
+
+El portafolio expone su propia API REST, versionada y de solo lectura:
 
 ```bash
-curl https://portafolio-nine-sable.vercel.app/api/v1/profile
+curl https://portafolio.entramaes.com/api/v1/profile
 ```
 
 Endpoints: `/api/v1` · `/api/v1/profile` · `/api/v1/experience` · `/api/v1/projects` · `/api/v1/stack`
 
-La misma fuente de datos tipada (`data/profile.ts`) alimenta el HTML y la API.
+La misma fuente de datos tipada (`data/profile.ts`) genera el HTML, el JSON-LD, `llms.txt` y la API.
 
 ## Stack
 
-- Next.js (App Router) + TypeScript + Tailwind CSS 4
-- SEO: Metadata API, JSON-LD (Person, SoftwareApplication, BreadcrumbList), `sitemap.xml`, `robots.txt`, Open Graph generado dinámicamente
-- Sin librerías de animación: CSS moderno (scroll-driven animations) y JavaScript mínimo
-- Paleta de comandos ⌘K sin dependencias
+- Next.js (App Router) en **exportación estática** + TypeScript + Tailwind CSS 4
+- Servido por Caddy en un contenedor de mi propio VPS: sin servidor Node, sin base de datos
+- SEO y GEO: JSON-LD (Person, SoftwareApplication, BreadcrumbList), sitemap, robots abierto a rastreadores de IA,
+  `llms.txt` y Open Graph generado al compilar
+- Paleta de comandos ⌘K sin dependencias; JavaScript mínimo
 
 ## Desarrollo
 
 ```bash
-npm run dev    # desarrollo
-npm run build  # producción
+npm ci
+npm run dev                      # http://localhost:3000
+npm run build && npm run verify  # exporta a out/ y comprueba SEO y API
 ```
 
-## Configuración
+## Publicación
 
-Dominio, email y redes se centralizan en `lib/site.ts`. El contenido del CV vive en `data/profile.ts`.
+Cada push a `main` ejecuta `.github/workflows/deploy.yml`: compila y verifica, publica la imagen
+`ghcr.io/lacruzjsdev/portafolio` y la despliega en el VPS. El `compose.yaml` y la ruta de Caddy viven en el repo de
+infraestructura. `vercel.json` solo redirige (301) el despliegue antiguo de Vercel al dominio nuevo.

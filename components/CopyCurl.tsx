@@ -12,7 +12,7 @@ export function CopyCurl({ command }: { command: string }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1500);
       }}
-      className="rounded border border-edge-strong px-2 py-1 font-mono text-[11px] text-muted transition-colors hover:border-accent hover:text-accent"
+      className="shrink-0 rounded border border-white/20 px-2 py-1 font-mono text-[11px] text-[var(--term-muted)] transition-colors hover:border-[var(--term-accent)] hover:text-[var(--term-accent)]"
       aria-label="Copiar comando"
     >
       {copied ? "copiado ✓" : "copiar"}

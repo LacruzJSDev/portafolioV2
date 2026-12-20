@@ -1,39 +1,51 @@
 @import "tailwindcss";
 
-/* ─── Tokens de diseño ─────────────────────────────────────────────── */
+/* ─── Identidad: la de Entramaes ────────────────────────────────────────────────────────────────────────────────
+   Crema y terracota, Playfair Display en titulares e Inter en el texto (las mismas de entramaes.com), más una
+   monoespaciada para los detalles de "sistema en producción": comandos, versiones y estados.
+   Tema claro por defecto; oscuro cálido si el sistema lo pide. */
 :root {
-  --background: #0a0b0d;
-  --surface: #101216;
-  --surface-2: #16191f;
-  --border: #23272f;
-  --border-strong: #333944;
-  --foreground: #e8eaed;
-  --muted: #9aa3af;
-  --faint: #5b6470;
-  --accent: #ffb224;
-  --accent-dim: #b87d19;
-  --ok: #4ade80;
-  --warn: #fbbf24;
-  --grid-line: rgb(255 255 255 / 0.03);
-  color-scheme: dark;
+  --background: #f6f1e8;
+  --surface: #ffffff;
+  --surface-2: #ece5d8;
+  --border: #ddd3c2;
+  --border-strong: #c7baa5;
+  --foreground: #1a1714;
+  --muted: #5f5850;
+  --faint: #8a8074;
+  --accent: #b5402c;
+  --accent-ink: #ffffff;
+  --accent-soft: #f2c6b8;
+  --ok: #2f7a4a;
+  --warn: #a8641a;
+  /* El terminal es oscuro en los dos temas: el contrapunto "técnico" sobre el crema. */
+  --term-bg: #1e1b17;
+  --term-fg: #f4efe6;
+  --term-muted: #a99f92;
+  --term-accent: #eb9c85;
+  --term-ok: #8fd19e;
+  --weave: #b5402c;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: light) {
+@media (prefers-color-scheme: dark) {
   :root {
-    --background: #f7f6f3;
-    --surface: #ffffff;
-    --surface-2: #f0efeb;
-    --border: #e2e0da;
-    --border-strong: #c9c6bd;
-    --foreground: #17191c;
-    --muted: #5c6470;
-    --faint: #9aa0aa;
-    --accent: #b45309;
-    --accent-dim: #d97706;
-    --ok: #16a34a;
-    --warn: #d97706;
-    --grid-line: rgb(0 0 0 / 0.04);
-    color-scheme: light;
+    --background: #14120f;
+    --surface: #1e1b17;
+    --surface-2: #26221d;
+    --border: #38322a;
+    --border-strong: #4a4238;
+    --foreground: #f4efe6;
+    --muted: #a99f92;
+    --faint: #7d7469;
+    --accent: #eb9c85;
+    --accent-ink: #3d140b;
+    --accent-soft: #5a2416;
+    --ok: #8fd19e;
+    --warn: #e6b06a;
+    --term-bg: #0f0d0b;
+    --weave: #eb9c85;
+    color-scheme: dark;
   }
 }
 
@@ -47,14 +59,16 @@
   --color-muted: var(--muted);
   --color-faint: var(--faint);
   --color-accent: var(--accent);
-  --color-accent-dim: var(--accent-dim);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
   --color-ok: var(--ok);
   --color-warn: var(--warn);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-playfair), Georgia, serif;
+  --font-mono: var(--font-code), ui-monospace, Menlo, monospace;
 }
 
-/* ─── Base ──────────────────────────────────────────────────────────── */
+/* ─── Base ────────────────────────────────────────────────────────────────────────────────────────────────────── */
 html {
   scroll-behavior: smooth;
 }
@@ -62,20 +76,55 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-geist-sans), system-ui, sans-serif;
-  /* rejilla técnica de fondo */
-  background-image:
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
-  background-size: 48px 48px;
+  font-family: var(--font-inter), system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-playfair), Georgia, serif;
+  text-wrap: balance;
+  letter-spacing: -0.01em;
+}
+
+p {
+  text-wrap: pretty;
 }
 
 ::selection {
   background: var(--accent);
-  color: var(--background);
+  color: var(--accent-ink);
 }
 
-/* ─── Utilidades del sistema ───────────────────────────────────────── */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ─── Utilidades del sistema ──────────────────────────────────────────────────────────────────────────────────── */
+
+/* El entramado de la marca: hilos ondulados que se desvanecen hacia abajo. */
+.weave {
+  position: relative;
+  isolation: isolate;
+}
+.weave::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.4;
+  background-color: var(--weave);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240' fill='none' stroke='%23000' stroke-width='1.1'%3E%3Cpath d='M0 40c40-8 80 8 120 0s80-8 120 0' opacity='.55'/%3E%3Cpath d='M0 120c40 8 80-8 120 0s80 8 120 0' opacity='.35'/%3E%3Cpath d='M0 200c40-6 80 6 120 0s80-6 120 0' opacity='.5'/%3E%3Cpath d='M40 0c-8 40 8 80 0 120s-8 80 0 120' opacity='.45'/%3E%3Cpath d='M120 0c8 40-8 80 0 120s8 80 0 120' opacity='.3'/%3E%3Cpath d='M200 0c-6 40 6 80 0 120s-6 80 0 120' opacity='.5'/%3E%3C/svg%3E") 0 0 / 240px 240px repeat,
+    linear-gradient(to bottom, #000 25%, transparent 95%);
+  mask-composite: intersect;
+}
 
 /* punto de estado con pulso */
 .status-dot {
@@ -101,15 +150,20 @@ body {
 
 /* cursor de terminal parpadeante */
 .caret::after {
-  content: "▌";
-  color: var(--accent);
+  content: "";
+  display: inline-block;
+  width: 0.09em;
+  height: 0.78em;
+  margin-left: 0.08em;
+  vertical-align: -0.04em;
+  background: var(--accent);
   animation: blink 1.1s steps(1) infinite;
 }
 @keyframes blink {
   50% { opacity: 0; }
 }
 
-/* entrada suave al cargar — solo para el hero, nunca oculta contenido al crawler */
+/* entrada suave al cargar: solo el hero, nunca oculta contenido al rastreador */
 @keyframes rise {
   from { opacity: 0; transform: translateY(14px); }
   to { opacity: 1; transform: translateY(0); }
@@ -122,53 +176,112 @@ body {
   html { scroll-behavior: auto; }
 }
 
-/* etiqueta de sección estilo log */
+/* Etiqueta de sección: el "eyebrow" de Entramaes (línea + versalitas en terracota) con su índice de log. */
 .section-label {
   display: flex;
+  align-self: start;
   align-items: center;
-  gap: 1rem;
-  font-family: var(--font-geist-mono), monospace;
+  gap: 0.75rem;
+  font-family: var(--font-code), monospace;
   font-size: 0.75rem;
+  font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted);
-}
-.section-label::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-.section-label > .idx {
   color: var(--accent);
 }
+.section-label::before {
+  content: "";
+  width: 2.25rem;
+  height: 2px;
+  background: currentColor;
+}
+.section-label > .idx {
+  color: var(--faint);
+}
 
-/* tarjeta de servicio */
+@layer components {
+/* tarjeta */
 .card {
   background: var(--surface);
   border: 1px solid var(--border);
-  transition: border-color 0.2s ease, transform 0.2s ease;
+  transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
-.card:hover {
-  border-color: var(--border-strong);
+.card-link:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px -28px rgb(0 0 0 / 0.45);
 }
 
-/* bloque de código */
-.codeblock {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  font-family: var(--font-geist-mono), monospace;
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 46px;
+  padding: 0 1.35rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--foreground);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.btn:hover {
+  transform: translateY(-1px);
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+}
+
+/* terminal: oscuro en los dos temas */
+.terminal {
+  background: var(--term-bg);
+  color: var(--term-fg);
+  font-family: var(--font-code), monospace;
   font-size: 0.8125rem;
-  line-height: 1.7;
+  line-height: 1.75;
   overflow-x: auto;
+  border-radius: 0.5rem;
+  box-shadow: 0 24px 50px -30px rgb(0 0 0 / 0.55);
+}
+.terminal .t-muted { color: var(--term-muted); }
+.terminal .t-accent { color: var(--term-accent); }
+.terminal .t-ok { color: var(--term-ok); }
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.65rem 1rem;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  color: var(--term-muted);
+  font-size: 0.72rem;
+}
+.terminal-bar i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 9999px;
+  background: rgb(255 255 255 / 0.16);
+}
+.terminal-bar span {
+  margin-left: 0.5rem;
 }
 
 kbd {
-  font-family: var(--font-geist-mono), monospace;
+  font-family: var(--font-code), monospace;
   font-size: 0.6875rem;
   border: 1px solid var(--border-strong);
   border-bottom-width: 2px;
   border-radius: 0.25rem;
   padding: 0.1rem 0.4rem;
   color: var(--muted);
+  background: var(--surface);
+}
+
+.only-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  .only-light { display: none; }
+  .only-dark { display: block; }
 }
