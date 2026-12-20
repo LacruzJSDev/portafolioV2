@@ -55,9 +55,12 @@ export default function Home() {
               <Link href="/proyectos" className="btn">
                 Ver proyectos
               </Link>
-              <span className="ml-2 hidden font-mono text-xs text-faint md:inline">
-                o pulsa <kbd>⌘</kbd> <kbd>K</kbd>
-              </span>
+              <a href={site.linkedin} rel="me noopener" className="btn">
+                LinkedIn ↗
+              </a>
+              <a href={site.github} rel="me noopener" className="btn">
+                GitHub ↗
+              </a>
             </div>
           </div>
           <figure className="rise-in relative w-full max-w-[300px]">
