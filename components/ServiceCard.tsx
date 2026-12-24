@@ -7,6 +7,22 @@ export const statusLabel: Record<Project["status"], { text: string; className: s
   beta: { text: "beta", className: "text-warn" },
 };
 
+/** Pie de la tarjeta: la ficha (toda la tarjeta enlaza a ella) y, si el proyecto tiene web, un enlace directo por encima. */
+function CardLinks({ project }: { project: Project }) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 font-mono text-xs text-accent">
+      <span>
+        cat {project.slug}/README <span aria-hidden>→</span>
+      </span>
+      {project.url && (
+        <a href={project.url} rel="noopener" className="relative z-10 py-1 underline underline-offset-4 hover:no-underline">
+          {new URL(project.url).host} <span aria-hidden>↗</span>
+        </a>
+      )}
+    </div>
+  );
+}
+
 export function ServiceCard({ project, featured = false }: { project: Project; featured?: boolean }) {
   const status = statusLabel[project.status];
   return (
@@ -43,9 +59,7 @@ export function ServiceCard({ project, featured = false }: { project: Project; f
           </li>
         ))}
       </ul>
-      <p className="font-mono text-xs text-accent">
-        cat {project.slug}/README <span aria-hidden>→</span>
-      </p>
+      <CardLinks project={project} />
     </article>
   );
 }
@@ -87,9 +101,7 @@ export function FeaturedService({ project }: { project: Project }) {
             </li>
           ))}
         </ul>
-        <p className="font-mono text-xs text-accent">
-          cat {project.slug}/README <span aria-hidden>→</span>
-        </p>
+        <CardLinks project={project} />
       </div>
       {project.image && <PhoneShot image={project.image} className="hidden sm:block" />}
     </article>

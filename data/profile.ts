@@ -94,13 +94,14 @@ export const projects: Project[] = [
       "Una sola base de código Kotlin para Android y la web (WebAssembly).",
       "Las reglas del dinero viven en PostgreSQL: seguridad por filas (RLS), funciones y tareas programadas con pg_cron.",
       "Base de datos probada con pgTAP, con pruebas de concurrencia, de la API HTTP y una auditoría de privilegios en CI.",
+      "Supabase autoalojado en mi propio servidor: las migraciones se despliegan solas al pasar la CI y hay copias cifradas cada noche.",
       "Migraciones inmutables y decisiones de diseño documentadas una a una.",
       "Web estática con documentación legal, preguntas frecuentes y la app web servidas desde el mismo dominio.",
     ],
     architecture: [
       { name: "cliente", detail: "App Compose Multiplatform: Android nativo y web en WebAssembly, un solo código" },
       { name: "web", detail: "Astro estático + la app web, servidos por Caddy en mi VPS" },
-      { name: "api", detail: "Supabase: autenticación y API REST generada sobre el esquema" },
+      { name: "api", detail: "Supabase autoalojado en mi VPS: autenticación y API REST generada sobre el esquema" },
       { name: "datos", detail: "PostgreSQL con RLS, funciones SQL y pg_cron; probado con pgTAP" },
     ],
     decisions: [
@@ -253,10 +254,7 @@ export const deploys: Deploy[] = [
     title: "Ramas abiertas",
     kind: "wip",
     summary: "Lo que aún no está en producción.",
-    changes: [
-      "Automatización de pruebas de extremo a extremo con Playwright.",
-      "Supabase autoalojado en mi propio servidor para Sobre-IO.",
-    ],
+    changes: ["Automatización de pruebas de extremo a extremo con Playwright."],
   },
 ];
 
